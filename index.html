@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#112038" />
+    <title>Agenda Flow</title>
+    <meta
+      name="description"
+      content="Agenda pessoal moderna com calendário mensal, tarefas, filtros, modo escuro e suporte PWA."
+    />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192x192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <div class="app-shell">
+      <header class="topbar card">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">A</div>
+          <div>
+            <p class="eyebrow">Organizacao pessoal</p>
+            <h1>Agenda Flow</h1>
+            <p id="heroDate" class="hero-date"></p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M10.5 4a6.5 6.5 0 1 0 4.03 11.6l4.43 4.44 1.4-1.41-4.43-4.43A6.5 6.5 0 0 0 10.5 4Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"
+              />
+            </svg>
+            <input
+              id="taskSearch"
+              type="search"
+              placeholder="Buscar tarefa, tag ou detalhe"
+              autocomplete="off"
+            />
+          </label>
+
+          <div class="filter-row">
+            <select id="statusFilter" aria-label="Filtrar por status">
+              <option value="all">Todos os status</option>
+              <option value="pending">Pendentes</option>
+              <option value="completed">Concluidas</option>
+            </select>
+
+            <select id="priorityFilter" aria-label="Filtrar por prioridade">
+              <option value="all">Todas as prioridades</option>
+              <option value="high">Alta</option>
+              <option value="medium">Media</option>
+              <option value="low">Baixa</option>
+            </select>
+
+            <button id="themeToggle" class="ghost-button" type="button">
+              Alternar tema
+            </button>
+            <button id="installBtn" class="ghost-button" type="button" hidden>
+              Instalar app
+            </button>
+            <button id="exportBtn" class="ghost-button" type="button">
+              Exportar JSON
+            </button>
+            <label class="ghost-button" for="importInput">Importar JSON</label>
+            <input
+              id="importInput"
+              type="file"
+              accept=".json,application/json"
+              hidden
+            />
+            <button id="clearAllBtn" class="danger-button" type="button">
+              Limpar agenda
+            </button>
+          </div>
+
+          <p id="filterFeedback" class="filter-feedback">
+            Sem filtros ativos.
+          </p>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="calendar-panel card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Calendario mensal</p>
+              <h2 id="monthLabel"></h2>
+            </div>
+
+            <div class="month-actions">
+              <button
+                id="prevMonthBtn"
+                class="icon-button"
+                type="button"
+                aria-label="Mes anterior"
+              >
+                &#8249;
+              </button>
+              <button id="todayBtn" class="ghost-button" type="button">Hoje</button>
+              <button
+                id="nextMonthBtn"
+                class="icon-button"
+                type="button"
+                aria-label="Proximo mes"
+              >
+                &#8250;
+              </button>
+            </div>
+          </div>
+
+          <div class="weekday-strip" aria-hidden="true">
+            <span>Seg</span>
+            <span>Ter</span>
+            <span>Qua</span>
+            <span>Qui</span>
+            <span>Sex</span>
+            <span>Sab</span>
+            <span>Dom</span>
+          </div>
+
+          <div id="calendarGrid" class="calendar-grid" role="grid"></div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="summary-card card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Dashboard</p>
+                <h2 id="todayLabel"></h2>
+              </div>
+              <button id="quickAddTodayBtn" class="primary-button" type="button">
+                Nova tarefa
+              </button>
+            </div>
+
+            <div class="summary-grid">
+              <article class="metric-card accent-total">
+                <span>Total</span>
+                <strong id="summaryTotal">0</strong>
+              </article>
+              <article class="metric-card accent-done">
+                <span>Concluidas</span>
+                <strong id="summaryCompleted">0</strong>
+              </article>
+              <article class="metric-card accent-pending">
+                <span>Pendentes</span>
+                <strong id="summaryPending">0</strong>
+              </article>
+            </div>
+          </section>
+
+          <section class="daily-card card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Hoje</p>
+                <h2>Lista do dia</h2>
+              </div>
+              <span id="todayTaskCount" class="section-caption"></span>
+            </div>
+
+            <ul id="todayTasksList" class="task-feed compact"></ul>
+            <p id="todayEmptyState" class="empty-state">
+              Nada por aqui. Planeje algo importante e o dia ja ganha clareza.
+            </p>
+          </section>
+
+          <section class="upcoming-card card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Proximos compromissos</p>
+                <h2>O que vem a seguir</h2>
+              </div>
+            </div>
+
+            <ul id="upcomingList" class="task-feed"></ul>
+            <p id="upcomingEmptyState" class="empty-state">
+              Nenhum compromisso futuro cadastrado.
+            </p>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="modalShell" class="modal-shell" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal="true"></div>
+
+      <section
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+      >
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Gerenciar tarefas</p>
+            <h2 id="modalTitle"></h2>
+            <p id="modalSubtitle" class="modal-subtitle"></p>
+          </div>
+
+          <button
+            id="closeModalBtn"
+            class="icon-button"
+            type="button"
+            aria-label="Fechar modal"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-layout">
+          <form id="taskForm" class="task-form">
+            <input id="taskId" type="hidden" />
+
+            <div class="field-group">
+              <label for="taskTitle">Titulo</label>
+              <input
+                id="taskTitle"
+                type="text"
+                maxlength="80"
+                placeholder="Ex.: Revisar proposta comercial"
+                required
+              />
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="taskTime">Horario</label>
+                <input id="taskTime" type="time" />
+              </div>
+
+              <div class="field-group">
+                <label for="taskPriority">Prioridade</label>
+                <select id="taskPriority">
+                  <option value="medium">Media</option>
+                  <option value="high">Alta</option>
+                  <option value="low">Baixa</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="taskTag">Categoria</label>
+                <input
+                  id="taskTag"
+                  type="text"
+                  maxlength="30"
+                  placeholder="trabalho, estudo, pessoal"
+                />
+              </div>
+
+              <div class="field-group">
+                <label for="taskStatus">Status inicial</label>
+                <select id="taskStatus">
+                  <option value="pending">Pendente</option>
+                  <option value="completed">Concluida</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="taskNotes">Detalhes</label>
+              <textarea
+                id="taskNotes"
+                rows="4"
+                placeholder="Observacoes, links ou contexto rapido."
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button id="saveTaskBtn" class="primary-button" type="submit">
+                Salvar tarefa
+              </button>
+              <button id="cancelEditBtn" class="ghost-button" type="button" hidden>
+                Cancelar edicao
+              </button>
+            </div>
+          </form>
+
+          <div class="day-task-panel">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Tarefas do dia</p>
+                <h3>Arraste para reorganizar</h3>
+              </div>
+              <span id="selectedDateStats" class="section-caption"></span>
+            </div>
+
+            <ul id="selectedDayTasks" class="task-feed"></ul>
+            <p id="selectedDayEmptyState" class="empty-state">
+              Nenhuma tarefa neste dia. Use o formulario para comecar.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div
+      id="toastContainer"
+      class="toast-container"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
